@@ -1,5 +1,6 @@
 package com.softmotion.xml;
 
+import com.softmotion.domain.utils.EntitiesNameMapper;
 import com.softmotion.xml.config.XmlParserConfig;
 import groovy.xml.slurpersupport.GPathResult;
 
@@ -24,12 +25,12 @@ public abstract class BaseExtractor implements XmlExtractor {
 
     @Override
     public String getTableDdl(String tableName) {
-        tableName = toOneName(tableName);
+        tableName = EntitiesNameMapper.toOneName(tableName);
         GPathResult neededTable = getTableByName(tableName);
         List<String> listOfColumns = listOfColumns(neededTable);
         StringBuilder tableDdl = new StringBuilder();
         tableDdl.append(
-                "CREATE TABLE ".concat(toManyName(tableName)).concat("(\n")
+                "CREATE TABLE ".concat(EntitiesNameMapper.toManyName(tableName)).concat("(\n")
         );
         boolean foundPrimaryKey = false;
         for(int i = 0; i < listOfColumns.size(); i++) {
@@ -65,6 +66,4 @@ public abstract class BaseExtractor implements XmlExtractor {
     protected abstract Boolean isPrimaryKey(String columnName);
     protected abstract String getPrimaryKeySql(String tableName, String columnName);
     protected abstract String getForeignKeySql(String columnName);
-    protected abstract String toOneName(String tableName);
-    protected abstract String toManyName(String tableName);
 }

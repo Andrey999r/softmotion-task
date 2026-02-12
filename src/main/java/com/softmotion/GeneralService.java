@@ -2,6 +2,7 @@ package com.softmotion;
 
 import com.softmotion.db.DatabaseExecutor;
 import com.softmotion.db.DatabaseService;
+import com.softmotion.domain.utils.EntitiesNameMapper;
 import com.softmotion.xml.XmlExtractor;
 import com.softmotion.xml.XmlService;
 import groovy.xml.slurpersupport.GPathResult;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RequiredArgsConstructor
 public class GeneralService implements XmlExtractor, DatabaseExecutor {
@@ -18,26 +20,46 @@ public class GeneralService implements XmlExtractor, DatabaseExecutor {
 
     @Override
     public void update() {
-        ensureCreated();
-        dbService.update();
-    }
-
-    private void ensureCreated() {
         List<String> tables = Arrays.stream(getTableNames().split("\n"))
                 .filter(s -> !s.isBlank())
                 .toList();
         for (String table : tables) {
-            String tableName = xmlService.toManyName(table);
-            if (!dbService.isTableExist(tableName)) {
-                String query = getTableDdl(table);
-                dbService.createTable(query);
+            update(table);
+        }
+    }
+
+    private void ensureCreatedAndFilled(String tableName) {
+        String creatingDdl = getTableDdl(tableName);
+        dbService.createTable(creatingDdl);
+        if(!dbService.doesTableHaveData(tableName)){
+            String tableNorm = EntitiesNameMapper.toOneName(tableName);
+            GPathResult table = xmlService.getTableByName(tableNorm);
+            var insertDdls = xmlService.getInsertDdls(table);
+            for(var insertDdl : insertDdls){
+                dbService.processStatement(insertDdl);
             }
         }
     }
 
     @Override
     public void update(String tableName) {
-        dbService.update(tableName);
+        System.out.println("\n=== Обрабатываем таблицу: " + tableName + " ===");
+
+        String tableNorm = EntitiesNameMapper.toOneName(tableName);
+        GPathResult table = xmlService.getTableByName(tableNorm);
+        ensureCreatedAndFilled(tableName);
+        var xmlRows = xmlService.getXmlRows(table);
+        xmlRows.forEach(row -> {
+            AtomicInteger counter = new AtomicInteger();
+            row.forEach((key, value) -> {
+                System.out.println(key + " = " + value.toString());
+                counter.getAndIncrement();
+                if (counter.get() == 5) {
+                    return;
+                }
+            });
+        });
+        dbService.update(EntitiesNameMapper.toManyName(tableName), xmlRows);
     }
 
     @Override
@@ -51,11 +73,6 @@ public class GeneralService implements XmlExtractor, DatabaseExecutor {
     }
 
     public void test() {
-        GPathResult offer = xmlService.getTableByName("offer");
-        List<String> ddls = xmlService.getOfferInsertDdl(offer);
-        for (int i = 0; i < ddls.size(); i++) {
-            String ddl = ddls.get(i);
-            dbService.processStatement(ddl);
-        }
+        // Тестовый метод
     }
 }

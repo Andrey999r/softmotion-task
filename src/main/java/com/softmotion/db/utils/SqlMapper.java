@@ -1,11 +1,7 @@
 package com.softmotion.db.utils;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.softmotion.exceptions.ExceptionModel;
-import org.postgresql.util.PGobject;
 
-import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

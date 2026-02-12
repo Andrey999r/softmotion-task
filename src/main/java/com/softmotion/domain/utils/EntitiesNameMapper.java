@@ -36,4 +36,21 @@ public class EntitiesNameMapper {
             throw new RuntimeException(e);
         }
     }
+    public static String toManyName(String tableName) {
+        return switch (tableName) {
+            case "currency" -> "currencies";
+            case "category" -> "categories";
+            case "offer" -> "offers";
+            default -> tableName;
+        };
+    }
+
+    public static String toOneName(String tableName) {
+        return switch (tableName) {
+            case "currencies" -> "currency";
+            case "categories" -> "category";
+            case "offers" -> "offer";
+            default -> tableName;
+        };
+    }
 }

@@ -42,7 +42,6 @@ public class App {
                     break;
                 case 6:
                     System.out.println("Старт тестирования\n");
-                    service.test();
                     break;
                 case 5:
                     System.out.println("Завершение программы");
